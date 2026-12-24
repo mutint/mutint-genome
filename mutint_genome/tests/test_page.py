@@ -30,6 +30,7 @@ class PageTestCase(fx.GenomeFixture):
         self.assertIn('data-mode="linear">Multiple Samples (Linear)</a>', html)
         self.assertIn("innermost earliest, up to 30", html)
         self.assertIn('data-export="svg"', html)
+        self.assertIn('data-export="png"', html)
         self.assertNotIn("view filter", html)
         self.assertIn("longer than 5 kb", html)
 

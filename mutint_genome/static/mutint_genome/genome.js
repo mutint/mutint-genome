@@ -341,18 +341,28 @@
         if (treatmentSelect) {
             treatmentSelect.addEventListener("change", function () { prefs.set(treatmentKey, treatmentSelect.value); redraw(); });
         }
-        var exportButton = root.querySelector("[data-export='svg']");
-        exportButton.addEventListener("click", function () {
-            if (!current) { return; }
+        /* The figure as a file: the SVG, or that same text rasterised by core's js/svg_png.js,
+           so the PNG is exactly the SVG. */
+        function fileSvg() {
             var s = state();
             var title = s.mode === "population"
                 ? s.population + (s.treatment ? " under " + s.treatment : "") + ", one ring per time point, innermost earliest"
                 : s.mode === "linear"
                 ? plural(s.sampleIds.length, "sample") + ", one track each, ordered by treatment, population and time point"
                 : (labelOf[s.sampleId] || "");
-            plot.download(plot.standalone(current, { colors: data.colors, glyphs: data.glyphs, title: title,
+            return { text: plot.standalone(current, { colors: data.colors, glyphs: data.glyphs, title: title,
                                                       dropped: droppedSentence(current.__rings || []) }),
-                          fileStem + (s.mode === "linear" ? "_linear.svg" : "_genome.svg"), "image/svg+xml");
+                     stem: fileStem + (s.mode === "linear" ? "_linear" : "_genome") };
+        }
+        root.querySelector("[data-export='svg']").addEventListener("click", function () {
+            if (!current) { return; }
+            var file = fileSvg();
+            plot.download(file.text, file.stem + ".svg", "image/svg+xml");
+        });
+        root.querySelector("[data-export='png']").addEventListener("click", function () {
+            if (!current) { return; }
+            var file = fileSvg();
+            window.mutintSvgToPng(file.text, file.stem + ".png");
         });
         var timer = null;
         window.addEventListener("resize", function () {
