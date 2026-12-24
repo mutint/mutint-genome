@@ -47,7 +47,7 @@ SAMPLES = {
 }
 
 
-class CircosFixture(TestCase):
+class GenomeFixture(TestCase):
     SAMPLES = SAMPLES
 
     def setUp(self):

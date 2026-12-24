@@ -1,11 +1,11 @@
-/* The Circos page's controls, and the panel's one ring.
+/* The Genome page's controls, and the panel's one ring.
  *
- * The payload arrives whole as JSON (`#circos-data`); this script reads the controls into a
- * state, hands it to circos_plot.js, and redraws on every change -- no request is made after
- * the page loads. The choices are remembered through mutintPreferences: `circos.mode`,
- * `circos.frequency`, `circos.labels`, and per experiment `circos.sample.<experiment>`,
- * `circos.population.<experiment>`, `circos.treatment.<experiment>` and
- * `circos.linear.hidden.<experiment>` (the samples the linear tab leaves out, so one added
+ * The payload arrives whole as JSON (`#genome-data`); this script reads the controls into a
+ * state, hands it to genome_plot.js, and redraws on every change -- no request is made after
+ * the page loads. The choices are remembered through mutintPreferences: `genome.mode`,
+ * `genome.frequency`, `genome.labels`, and per experiment `genome.sample.<experiment>`,
+ * `genome.population.<experiment>`, `genome.treatment.<experiment>` and
+ * `genome.linear.hidden.<experiment>` (the samples the linear tab leaves out, so one added
  * later is drawn by default).
  *
  * Three tabs. One Sample (Circular)'s menu is the Mutations page's sample picker: a dropdown
@@ -21,7 +21,7 @@
 (function () {
     "use strict";
 
-    var plot = window.mutintCircosPlot;
+    var plot = window.mutintGenomePlot;
 
     function percent(frequency) {
         if (frequency === null || frequency === undefined) { return ""; }
@@ -49,7 +49,7 @@
         var shown = mark.ids.slice(0, 3);
         if (mark.n > 1) {
             var head = document.createElement("div");
-            head.className = "circos-tip-head";
+            head.className = "genome-tip-head";
             head.textContent = mark.n + " " + mark.type + " mutations at this position";
             tip.appendChild(head);
         }
@@ -57,9 +57,9 @@
             var m = index.mutations[String(id)];
             if (!m) { return; }
             var block = document.createElement("div");
-            block.className = "circos-tip-mutation";
+            block.className = "genome-tip-mutation";
             var head = document.createElement("div");
-            head.className = "circos-tip-head";
+            head.className = "genome-tip-head";
             head.textContent = m.type + (m.change ? " " + m.change : "");
             block.appendChild(head);
             var where = m.seq_id + ":" + m.start.toLocaleString();
@@ -106,8 +106,8 @@
         }
         box.addEventListener("mouseover", function (event) {
             var mark = event.target.closest && event.target.closest("[data-ids]");
-            if (!mark || !mark.__circos) { return; }
-            if (mark !== current) { describe(tip, mark.__circos, data, index); current = mark; }
+            if (!mark || !mark.__genome) { return; }
+            if (mark !== current) { describe(tip, mark.__genome, data, index); current = mark; }
             tip.hidden = false;
             place(event);
         });
@@ -121,14 +121,14 @@
     }
 
     function initPage(root) {
-        var data = window.mutintPreferences.embedded("circos-data");
+        var data = window.mutintPreferences.embedded("genome-data");
         if (!data.has_reference) { return; }
         var experimentId = root.getAttribute("data-experiment-id");
-        var fileStem = root.getAttribute("data-file-stem") || "circos";
+        var fileStem = root.getAttribute("data-file-stem") || "genome";
         var prefs = window.mutintPreferences({
             authenticated: root.getAttribute("data-authenticated") === "1",
             url: root.getAttribute("data-preferences-url"),
-            embedded: window.mutintPreferences.embedded("circos-prefs")
+            embedded: window.mutintPreferences.embedded("genome-prefs")
         });
         var box = root.querySelector("[data-role='plot']");
         var tip = root.querySelector("[data-role='tip']");
@@ -147,18 +147,18 @@
         var linearTreatment = root.querySelector("[data-role='linear-treatment']");
         var frequencyBox = root.querySelector("[data-role='frequency']");
         var labelsBox = root.querySelector("[data-role='labels']");
-        var sampleKey = "circos.sample." + experimentId;
-        var populationKey = "circos.population." + experimentId;
-        var treatmentKey = "circos.treatment." + experimentId;
-        var hiddenKey = "circos.linear.hidden." + experimentId;
+        var sampleKey = "genome.sample." + experimentId;
+        var populationKey = "genome.population." + experimentId;
+        var treatmentKey = "genome.treatment." + experimentId;
+        var hiddenKey = "genome.linear.hidden." + experimentId;
         var labelOf = {}, sampleOf = {};
         data.samples.forEach(function (sample) { labelOf[String(sample.id)] = sample.label; sampleOf[String(sample.id)] = sample; });
 
         var MODES = ["sample", "population", "linear"];
-        var mode = prefs.get("circos.mode", "sample");
+        var mode = prefs.get("genome.mode", "sample");
         if (MODES.indexOf(mode) < 0) { mode = "sample"; }
-        frequencyBox.checked = prefs.get("circos.frequency", true) !== false;
-        labelsBox.checked = prefs.get("circos.labels", true) !== false;
+        frequencyBox.checked = prefs.get("genome.frequency", true) !== false;
+        labelsBox.checked = prefs.get("genome.labels", true) !== false;
 
         /* The linear tab's samples: every row is drawn unless it was hidden. */
         var hidden = {};
@@ -306,7 +306,7 @@
             if (!ringList.length) { return "No sample to draw."; }
             var n = 0;
             ringList.forEach(function (ring) { n += ring.sampleIds ? ring.sampleIds.length : 0; });
-            var marks = box.querySelectorAll(".circos-mark").length;
+            var marks = box.querySelectorAll(".genome-mark").length;
             return (labelOf[s.sampleId] || "") + ": " + marks + " mark" + (marks === 1 ? "" : "s") + ".";
         }
 
@@ -330,13 +330,13 @@
             tab.addEventListener("click", function (event) {
                 event.preventDefault();
                 mode = tab.getAttribute("data-mode");
-                prefs.set("circos.mode", mode);
+                prefs.set("genome.mode", mode);
                 showMode();
                 redraw();
             });
         });
-        frequencyBox.addEventListener("change", function () { prefs.set("circos.frequency", frequencyBox.checked); redraw(); });
-        labelsBox.addEventListener("change", function () { prefs.set("circos.labels", labelsBox.checked); redraw(); });
+        frequencyBox.addEventListener("change", function () { prefs.set("genome.frequency", frequencyBox.checked); redraw(); });
+        labelsBox.addEventListener("change", function () { prefs.set("genome.labels", labelsBox.checked); redraw(); });
         populationSelect.addEventListener("change", function () { prefs.set(populationKey, populationSelect.value); redraw(); });
         if (treatmentSelect) {
             treatmentSelect.addEventListener("change", function () { prefs.set(treatmentKey, treatmentSelect.value); redraw(); });
@@ -352,7 +352,7 @@
                 : (labelOf[s.sampleId] || "");
             plot.download(plot.standalone(current, { colors: data.colors, glyphs: data.glyphs, title: title,
                                                       dropped: droppedSentence(current.__rings || []) }),
-                          fileStem + (s.mode === "linear" ? "_linear.svg" : "_circos.svg"), "image/svg+xml");
+                          fileStem + (s.mode === "linear" ? "_linear.svg" : "_genome.svg"), "image/svg+xml");
         });
         var timer = null;
         window.addEventListener("resize", function () {
@@ -368,7 +368,7 @@
     }
 
     function initPanel(root) {
-        var data = window.mutintPreferences.embedded("circos-panel-data");
+        var data = window.mutintPreferences.embedded("genome-panel-data");
         if (!data.has_reference) { return; }
         var box = root.querySelector("[data-role='plot']");
         var tip = root.querySelector("[data-role='tip']");
@@ -378,8 +378,8 @@
     }
 
     function init() {
-        Array.prototype.forEach.call(document.querySelectorAll("[data-circos]"), initPage);
-        Array.prototype.forEach.call(document.querySelectorAll("[data-circos-panel]"), initPanel);
+        Array.prototype.forEach.call(document.querySelectorAll("[data-genome]"), initPage);
+        Array.prototype.forEach.call(document.querySelectorAll("[data-genome-panel]"), initPanel);
     }
 
     if (document.readyState === "loading") {

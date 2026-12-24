@@ -25,7 +25,7 @@ from mutint_sample.util import calls_for_samples, get_ordered_sample_dict
 ARC_THRESHOLD = 5000
 
 #: How many time points the circular view draws as rings before leaving later ones off,
-#: counted and said under the plot. Must equal MAX_RINGS in circos_plot.js, which draws them.
+#: counted and said under the plot. Must equal MAX_RINGS in genome_plot.js, which draws them.
 MAX_RINGS = 30
 
 #: The types whose length means an extent on the reference.
@@ -156,7 +156,7 @@ def mutation_entries(mutation_ids):
     return entries
 
 
-def circos_payload(experiment, *, with_calls=True):
+def genome_payload(experiment, *, with_calls=True):
     """Everything the browser needs to draw any choice of this experiment's samples.
 
     `with_calls=False` leaves the calls out and sends the mutations alone -- the union of

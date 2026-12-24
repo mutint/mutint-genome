@@ -7,24 +7,24 @@ from django.contrib.auth.models import User
 
 from mutint_sample.models import ReferenceSequences
 
-from mutint_circos.tests import fixture as fx
+from mutint_genome.tests import fixture as fx
 
 
-def payload(html, key="circos-data"):
+def payload(html, key="genome-data"):
     match = re.search(r'<script id="%s" type="application/json">(.*?)</script>' % key, html, re.S)
     return json.loads(match.group(1)) if match else None
 
 
-class PageTestCase(fx.CircosFixture):
+class PageTestCase(fx.GenomeFixture):
 
     def get(self):
-        return self.client.get("/circos/", {"experiment_id": self.experiment.id})
+        return self.client.get("/genome/", {"experiment_id": self.experiment.id})
 
     def test_the_page_renders_under_the_experiments_header(self):
         response = self.get()
         self.assertEqual(200, response.status_code)
         html = response.content.decode()
-        self.assertIn('class="mutint-experiment-name">E</span></b> <span class="mutint-header-sep">&raquo;</span> Circos', html)
+        self.assertIn('class="mutint-experiment-name">E</span></b> <span class="mutint-header-sep">&raquo;</span> Genome', html)
         self.assertIn('data-mode="sample">One Sample (Circular)</a>', html)
         self.assertIn('data-mode="population">Multiple Samples (Circular)</a>', html)
         self.assertIn('data-mode="linear">Multiple Samples (Linear)</a>', html)
@@ -59,16 +59,22 @@ class PageTestCase(fx.CircosFixture):
 
     def test_the_scripts_and_the_style_are_in_the_rendered_page(self):
         html = self.get().content.decode()
-        self.assertIn("mutint_circos/circos.js", html)
-        self.assertIn("mutint_circos/circos_plot.js", html)
-        self.assertIn("mutint_circos/circos.css", html)
+        self.assertIn("mutint_genome/genome.js", html)
+        self.assertIn("mutint_genome/genome_plot.js", html)
+        self.assertIn("mutint_genome/genome.css", html)
         self.assertIn('<symbol id="glyph-tombstone"', html)
         self.assertIn('href="#glyph-circle"', html)
         self.assertIn("background: #000000", html)
 
     def test_the_sidebar_and_the_header_bar_carry_the_entry(self):
         html = self.get().content.decode()
-        self.assertIn('href="/circos/?experiment_id=%d">Circos</a>' % self.experiment.id, html)
+        self.assertIn('href="/genome/?experiment_id=%d">Genome</a>' % self.experiment.id, html)
+
+    def test_the_old_address_redirects_here(self):
+        # The page was /circos/ before the plugin was renamed; a bookmark keeps working.
+        response = self.client.get("/circos/", {"experiment_id": self.experiment.id})
+        self.assertEqual(302, response.status_code)
+        self.assertEqual("/genome/?experiment_id=%d" % self.experiment.id, response["Location"])
 
     def test_without_a_reference_the_page_says_so(self):
         ReferenceSequences.objects.filter(experiment=self.experiment).delete()
@@ -78,7 +84,7 @@ class PageTestCase(fx.CircosFixture):
         self.assertNotIn('data-mode="linear"', html)
 
     def test_without_an_experiment_the_page_says_so(self):
-        response = self.client.get("/circos/")
+        response = self.client.get("/genome/")
         self.assertEqual(200, response.status_code)
         self.assertIsNone(payload(response.content.decode()))
 
@@ -91,27 +97,27 @@ class PageTestCase(fx.CircosFixture):
 
     def test_the_about_page_lists_the_component(self):
         html = self.client.get("/about").content.decode()
-        self.assertIn("mutint-circos", html)
+        self.assertIn("mutint-genome", html)
         self.assertIn("genome_visualisation", html)
 
     def test_the_overview_carries_the_panel(self):
         html = self.client.get("/stats", {"experiment_id": self.experiment.id}, follow=True).content.decode()
-        data = payload(html, "circos-panel-data")
+        data = payload(html, "genome-panel-data")
         self.assertIsNotNone(data)
         self.assertEqual([], data["calls"])
         self.assertEqual(7, len(data["mutations"]))
-        self.assertIn('href="/circos/?experiment_id=%d">Circos page</a>' % self.experiment.id, html)
+        self.assertIn('href="/genome/?experiment_id=%d">Genome page</a>' % self.experiment.id, html)
         self.assertIn('<symbol id="glyph-tombstone"', html)
 
 
-class PreferencesTestCase(fx.CircosFixture):
+class PreferencesTestCase(fx.GenomeFixture):
 
     def test_a_saved_choice_is_embedded_in_the_page(self):
-        response = self.client.post("/preferences/", data=json.dumps({"key": "circos.mode", "value": "population"}),
+        response = self.client.post("/preferences/", data=json.dumps({"key": "genome.mode", "value": "population"}),
                                     content_type="application/json")
         self.assertEqual(200, response.status_code)
-        html = self.client.get("/circos/", {"experiment_id": self.experiment.id}).content.decode()
-        self.assertEqual({"circos.mode": "population"}, payload(html, "circos-prefs"))
+        html = self.client.get("/genome/", {"experiment_id": self.experiment.id}).content.decode()
+        self.assertEqual({"genome.mode": "population"}, payload(html, "genome-prefs"))
 
     def test_an_anonymous_reader_gets_no_prefs_block(self):
         from mutint_experiment.models import Project
@@ -119,6 +125,6 @@ class PreferencesTestCase(fx.CircosFixture):
         project.is_public = True
         project.save()
         self.client.logout()
-        response = self.client.get("/circos/", {"experiment_id": self.experiment.id})
+        response = self.client.get("/genome/", {"experiment_id": self.experiment.id})
         if response.status_code == 200:
-            self.assertIsNone(payload(response.content.decode(), "circos-prefs"))
+            self.assertIsNone(payload(response.content.decode(), "genome-prefs"))

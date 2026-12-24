@@ -1,7 +1,7 @@
-# Circos
+# Genome
 
-**Circos**, in the sidebar's experiment section, draws the reference genome as a circle with
-the mutations of the samples you choose marked around it.
+**Genome**, in the sidebar's experiment section, draws the reference genome as a circle, or
+as a line, with the mutations of the samples you choose marked on it.
 
 The contigs of the reference run end to end clockwise from twelve o'clock, as a grey band
 with coordinate ticks outside it and each contig's name beyond them (a single contig is

@@ -1,9 +1,9 @@
-# mutint-circos
+# mutint-genome
 
 A plugin for [MutInt](https://github.com/mutint/mutint-core): the reference genome drawn as a
 circle, with the mutations of the samples you choose marked around it.
 
-**Circos**, in the sidebar's experiment section, draws every contig of the reference end to
+**Genome**, in the sidebar's experiment section, draws every contig of the reference end to
 end around a ring, with coordinate ticks outside it. Each mutation is a dash at its position,
 coloured by type the way the LTEE figure colours them (base substitutions black, deletions
 red, insertions green, mobile elements blue, inversions orange); a deletion, amplification,
@@ -45,6 +45,6 @@ the plugin's own SVG in plain JavaScript.
 ## Installing
 
 Add it to an assembled project's `.gitmodules` beside the other plugins; auto-discovery does
-the rest. Its tests run from the assembled project: `./mutint test mutint_circos`.
+the rest. Its tests run from the assembled project: `./mutint test mutint_genome`.
 
 MIT licensed.

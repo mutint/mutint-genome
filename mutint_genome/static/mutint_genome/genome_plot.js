@@ -1,6 +1,6 @@
-/* The reference genome as a circle, with mutations marked around it.
+/* The reference genome as a circle or a line, with mutations marked on it.
  *
- * `window.mutintCircosPlot.draw(data, state, width)` returns an SVG: the contigs laid end to
+ * `window.mutintGenomePlot.draw(data, state, width)` returns an SVG: the contigs laid end to
  * end clockwise from twelve o'clock as a grey band with coordinate ticks outside it, and
  * inside it one or more rings, thin grey lines shaded light (innermost) to dark (outermost),
  * each holding the mutations of a set of samples. A **point** mutation -- a base
@@ -648,7 +648,7 @@
     }
 
     function drawGenome(svg, lay, g, labels, names) {
-        var band = el("g", { "class": "circos-genome" });
+        var band = el("g", { "class": "genome-band" });
         var step = tickStep(lay.total);
         lay.contigs.forEach(function (c) {
             var path = el("path", {
@@ -688,7 +688,7 @@
                     var from = polar(g.cx, g.cy, g.R + 6, name.theta);
                     var to = polar(g.cx, g.cy, g.R + LABEL_RADIUS + name.tier * LABEL_TIER - 3, name.theta);
                     band.appendChild(el("line", { x1: fmt(from[0]), y1: fmt(from[1]), x2: fmt(to[0]), y2: fmt(to[1]),
-                                                   stroke: "#999", "stroke-width": 0.75, "class": "circos-contig-leader" }));
+                                                   stroke: "#999", "stroke-width": 0.75, "class": "genome-contig-leader" }));
                 }
                 band.appendChild(el("text", { x: fmt(name.x), y: fmt(name.y), "font-size": FONT, "font-weight": "bold",
                                                "text-anchor": name.anchor, "dominant-baseline": name.baseline,
@@ -706,7 +706,7 @@
 
     function glyphUse(name, size, color, transform) {
         var u = el("use", { href: "#glyph-" + name, x: -size / 2, y: -size / 2, width: size, height: size,
-                            fill: color, stroke: "none", transform: transform, "class": "circos-glyph-mark" });
+                            fill: color, stroke: "none", transform: transform, "class": "genome-glyph-mark" });
         u.setAttributeNS(XLINK, "xlink:href", "#glyph-" + name);
         return u;
     }
@@ -721,18 +721,18 @@
         var size = i === n - 1 ? GLYPH : Math.max(GLYPH_MIN, Math.min(GLYPH, g.ringWidth - 3));
         // One lift for every glyph, a dash's or a span's, so the symbols on a ring line up.
         var lift = Math.max(d, spanStroke(g)) / 2 + 1 + size / 2;
-        var group = el("g", { "class": "circos-ring", "data-ring": i });
+        var group = el("g", { "class": "genome-ring", "data-ring": i });
         // The line spans the genome and nothing else: over the gap between contigs and at the
         // origin there is no reference to be mutated, so there is no ring.
         lay.contigs.forEach(function (c) {
             group.appendChild(el("path", { d: arcPath(g.cx, g.cy, rl, c.theta0, c.theta1), fill: "none",
-                                           stroke: ringGrey(i, n), "stroke-width": RING_LINE, "class": "circos-ring-line" }));
+                                           stroke: ringGrey(i, n), "stroke-width": RING_LINE, "class": "genome-ring-line" }));
         });
         var marks = marksFor(data, ring, lay, rl, index);
         var stroke = spanStroke(g);
         marks.spans.forEach(function (span) {
             var color = data.colors[span.type] || "#333";
-            var node = el("g", { "class": "circos-mark", "data-ids": span.ids.join(","), "data-type": span.type,
+            var node = el("g", { "class": "genome-mark", "data-ids": span.ids.join(","), "data-type": span.type,
                                  "data-ring": i, opacity: opacityOf(span, ring, options.frequency) });
             span.pieces.forEach(function (piece) {
                 var t1 = piece[0], t2 = piece[1];
@@ -746,13 +746,13 @@
                 node.appendChild(glyphUse(index.glyphById[span.ids[0]] || "square", size, color,
                                           glyphTransform(g.cx, g.cy, rl + lift, (first[0] + first[1]) / 2)));
             }
-            node.__circos = span;
+            node.__genome = span;
             group.appendChild(node);
         });
         marks.points.forEach(function (point) {
             var a = polar(g.cx, g.cy, rl - d / 2, point.theta), b = polar(g.cx, g.cy, rl + d / 2, point.theta);
             var color = data.colors[point.type] || "#333";
-            var node = el("g", { "class": "circos-mark", "data-ids": point.ids.join(","), "data-type": point.type,
+            var node = el("g", { "class": "genome-mark", "data-ids": point.ids.join(","), "data-type": point.type,
                                  "data-ring": i, opacity: opacityOf(point, ring, options.frequency) });
             node.appendChild(el("line", { x1: fmt(a[0]), y1: fmt(a[1]), x2: fmt(b[0]), y2: fmt(b[1]),
                                           stroke: color, "stroke-width": 1.5 }));
@@ -760,7 +760,7 @@
                 node.appendChild(glyphUse(index.glyphById[point.ids[0]] || "square", size, color,
                                           glyphTransform(g.cx, g.cy, rl + lift, point.theta)));
             }
-            node.__circos = point;
+            node.__genome = point;
             group.appendChild(node);
         });
         svg.appendChild(group);
@@ -770,7 +770,7 @@
     function drawRingLabels(svg, ringList, g) {
         if (ringList.length < 2) { return; }
         var every = Math.max(1, Math.ceil(ringList.length / 24));
-        var labels = el("g", { "class": "circos-ring-labels" });
+        var labels = el("g", { "class": "genome-ring-labels" });
         ringList.forEach(function (ring, i) {
             if (ring.label === null || ring.label === undefined) { return; }
             if (i % every !== 0 && i !== ringList.length - 1) { return; }
@@ -787,7 +787,7 @@
        contigLabels, on as many tiers as they need), or name and length at the left where
        there is one. */
     function drawAxis(svg, lay, g, labels, names) {
-        var band = el("g", { "class": "circos-genome" });
+        var band = el("g", { "class": "genome-band" });
         var step = tickStep(lay.total);
         var yBand = g.top - BAND;
         lay.contigs.forEach(function (c) {
@@ -820,7 +820,7 @@
                 var y = yBand - 24 - name.tier * LABEL_TIER;
                 if (name.leader) {
                     band.appendChild(el("line", { x1: fmt(name.x), y1: fmt(y + 3), x2: fmt(name.mid), y2: yBand,
-                                                   stroke: "#999", "stroke-width": 0.75, "class": "circos-contig-leader" }));
+                                                   stroke: "#999", "stroke-width": 0.75, "class": "genome-contig-leader" }));
                 }
                 band.appendChild(el("text", { x: fmt(name.x), y: fmt(y), "font-size": FONT, "font-weight": "bold",
                                                "text-anchor": "middle", fill: "#222" }, name.id));
@@ -843,11 +843,11 @@
         var size = options.outerIds === null ? Math.min(GLYPH, g.trackHeight - 2) : Math.max(GLYPH_MIN, Math.min(GLYPH, g.trackHeight - 3));
         // One lift for every glyph, a dash's or a span's, so the symbols on a track line up.
         var lift = Math.max(d, stroke) / 2 + 1 + size / 2;
-        var group = el("g", { "class": "circos-ring circos-track", "data-track": i });
+        var group = el("g", { "class": "genome-ring genome-track", "data-track": i });
         lay.contigs.forEach(function (c) {
             group.appendChild(el("line", { x1: fmt(c.x0), y1: fmt(y), x2: fmt(c.x1), y2: fmt(y),
                                            stroke: ringGrey(track.shade, options.shades), "stroke-width": RING_LINE,
-                                           "class": "circos-ring-line" }));
+                                           "class": "genome-ring-line" }));
         });
         var fontSize = Math.min(FONT - 1, Math.max(8, g.trackHeight - 3));
         var label = el("text", { x: fmt(g.labelX), y: fmt(y), "font-size": fontSize, "text-anchor": "start",
@@ -857,7 +857,7 @@
         var marks = linearMarksFor(data, track, lay, index);
         marks.spans.forEach(function (span) {
             var color = data.colors[span.type] || "#333";
-            var node = el("g", { "class": "circos-mark", "data-ids": span.ids.join(","), "data-type": span.type,
+            var node = el("g", { "class": "genome-mark", "data-ids": span.ids.join(","), "data-type": span.type,
                                  "data-track": i, opacity: opacityOf(span, track, options.frequency) });
             span.pieces.forEach(function (piece) {
                 var x1 = piece[0], x2 = piece[1];
@@ -870,12 +870,12 @@
                 node.appendChild(glyphUse(index.glyphById[span.ids[0]] || "square", size, color,
                                           "translate(" + fmt((first[0] + first[1]) / 2) + "," + fmt(y - lift) + ")"));
             }
-            node.__circos = span;
+            node.__genome = span;
             group.appendChild(node);
         });
         marks.points.forEach(function (point) {
             var color = data.colors[point.type] || "#333";
-            var node = el("g", { "class": "circos-mark", "data-ids": point.ids.join(","), "data-type": point.type,
+            var node = el("g", { "class": "genome-mark", "data-ids": point.ids.join(","), "data-type": point.type,
                                  "data-track": i, opacity: opacityOf(point, track, options.frequency) });
             node.appendChild(el("line", { x1: fmt(point.x), y1: fmt(y - d / 2), x2: fmt(point.x), y2: fmt(y + d / 2),
                                           stroke: color, "stroke-width": 1.5 }));
@@ -883,7 +883,7 @@
                 node.appendChild(glyphUse(index.glyphById[point.ids[0]] || "square", size, color,
                                           "translate(" + fmt(point.x) + "," + fmt(y - lift) + ")"));
             }
-            node.__circos = point;
+            node.__genome = point;
             group.appendChild(node);
         });
         svg.appendChild(group);
@@ -893,7 +893,7 @@
     /* A heading over each group's block, when there is more than one group. */
     function drawGroupHeadings(svg, trackList, g) {
         if (!g.headed) { return; }
-        var headings = el("g", { "class": "circos-group-headings" });
+        var headings = el("g", { "class": "genome-group-headings" });
         var lastGroup = null;
         trackList.forEach(function (track, i) {
             if (track.group === lastGroup) { return; }
@@ -917,7 +917,7 @@
         // The tiers the names need push the axis down; left and right do not move, so the layout stands.
         if (names && names.tiers > 1) { g = linearGeometry(width, trackList, labelWidth, names.tiers); }
         var svg = el("svg", { xmlns: NS, width: width, height: fmt(g.height), viewBox: "0 0 " + width + " " + fmt(g.height),
-                              "font-family": FONT_FAMILY, "data-circos": "1", "data-layout": "linear",
+                              "font-family": FONT_FAMILY, "data-genome": "1", "data-layout": "linear",
                               "data-rings": trackList.length });
         svg.appendChild(el("rect", { width: width, height: fmt(g.height), fill: "#fff" }));
         var index = indexCalls(data);
@@ -957,7 +957,7 @@
             }
         }
         var svg = el("svg", { xmlns: NS, width: width, height: width, viewBox: "0 0 " + width + " " + width,
-                              "font-family": FONT_FAMILY, "data-circos": "1", "data-rings": ringList.length });
+                              "font-family": FONT_FAMILY, "data-genome": "1", "data-rings": ringList.length });
         svg.appendChild(el("rect", { width: width, height: width, fill: "#fff" }));
         var index = indexCalls(data);
         var skipped = 0;
@@ -1040,7 +1040,7 @@
         var total = height + 8 + y + 4;
         copy.setAttribute("height", total);
         copy.setAttribute("viewBox", "0 0 " + width + " " + total);
-        copy.removeAttribute("data-circos");
+        copy.removeAttribute("data-genome");
         return XML_DECLARATION + new XMLSerializer().serializeToString(copy);
     }
 
@@ -1066,6 +1066,6 @@
                 linearWidth: linearWidth, linearMarksFor: linearMarksFor,
                 draw: draw, standalone: standalone, download: download,
                 UNTIMED: UNTIMED, MAX_RINGS: MAX_RINGS };
-    root.mutintCircosPlot = api;
+    root.mutintGenomePlot = api;
     if (typeof module !== "undefined" && module.exports) { module.exports = api; }
 }(typeof window !== "undefined" ? window : this));

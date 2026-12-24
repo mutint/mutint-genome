@@ -1,6 +1,6 @@
-# CLAUDE.md — mutint-circos
+# CLAUDE.md — mutint-genome
 
-The **Circos** page, at `/circos/` in the sidebar's experiment section: the reference genome
+The **Genome** page, at `/genome/` in the sidebar's experiment section: the reference genome
 drawn as a circle, with the mutations of one sample -- or of one population, as one ring per
 time point -- marked around it, or drawn as a line with any number of samples stacked under
 it as tracks -- each mutation a mark coloured by its type, a long deletion, amplification,
@@ -22,7 +22,7 @@ needed, since nothing of it is used.
 
 ## The payload, and who decides
 
-`payload.circos_payload(experiment)` is one dict per experiment: the reference's contigs
+`payload.genome_payload(experiment)` is one dict per experiment: the reference's contigs
 (`ReferenceSequences.seq_ids`, FASTA order, with `circular`), every sample in the site's
 order, every **present** call as `[sample_id, mutation_id, frequency]`, and every mutation
 those calls name with its type, extent and `span` flag. **The browser decides the rest**, as
@@ -52,7 +52,7 @@ Overview is a page that draws several components' panels.
 
 ## The drawing
 
-`circos_plot.js` is in two halves. The geometry -- `layout`, `angle`, `geometry`, `arcPath`,
+`genome_plot.js` is in two halves. The geometry -- `layout`, `angle`, `geometry`, `arcPath`,
 `tickStep`, `rings`, `marksFor` -- is free of the DOM and is what `tests/test_rings_js.py`
 runs under node (skipped, saying why, where node is not installed). `draw`, `standalone` and
 `download` need a document.
@@ -98,10 +98,10 @@ runs under node (skipped, saying why, where node is not installed). `draw`, `sta
   XML declaration naming UTF-8 and Arial first -- copied from recurrent_plot.js, for the
   reason stated there.
 
-`circos.js` owns the three tabs, the preferences (`circos.mode`, `circos.frequency`,
-`circos.labels`, and per experiment `circos.sample.<id>`, `circos.population.<id>`,
-`circos.treatment.<id>` and `circos.linear.hidden.<id>`), the summary line and the tooltip
--- one box the plot shares, filled from `node.__circos` on the mark under the pointer. The
+`genome.js` owns the three tabs, the preferences (`genome.mode`, `genome.frequency`,
+`genome.labels`, and per experiment `genome.sample.<id>`, `genome.population.<id>`,
+`genome.treatment.<id>` and `genome.linear.hidden.<id>`), the summary line and the tooltip
+-- one box the plot shares, filled from `node.__genome` on the mark under the pointer. The
 tabs are **One Sample (Circular)**, **Multiple Samples (Circular)** and **Multiple Samples
 (Linear)**; their mode keys stay `sample`, `population` and `linear`, since the key is what
 the preference stores. **The one-sample tab draws one sample**, chosen from the Mutations
@@ -115,7 +115,7 @@ is the page's own, not `control_tabs.html`, whose tabs are the mutation tables'.
 first, and says what it left off: `rings()` carries `dropped` and `droppedSamples` on the
 list, the summary line names the count and points at the linear tab, and the exported SVG
 carries the same sentence. The number is stated twice -- `payload.MAX_RINGS` for the page's
-muted text and `MAX_RINGS` in `circos_plot.js`, which draws -- and the node test asserts
+muted text and `MAX_RINGS` in `genome_plot.js`, which draws -- and the node test asserts
 they are equal. Before the cap, rings reached the 5 px floor at about 50 and walked through
 the centre past that, with nothing said; 30 is about 10 px a ring at the 1100 px width,
 where a dash and its glyph still separate.
@@ -148,7 +148,7 @@ it does not do, and why, is the part worth keeping:
 from the label column to the right margin with 8 px between them (`linearLayout`, `xOf`), a
 band with ticks and labels above it, and under it one track per chosen sample. It exists
 because the circle has a ceiling and the question "show me these forty clones" does not. In
-`circos_plot.js` it is `tracks`, `outerIdsByGroup`, `linearGeometry`, `linearMarksFor` and
+`genome_plot.js` it is `tracks`, `outerIdsByGroup`, `linearGeometry`, `linearMarksFor` and
 `drawLinear`; `draw` dispatches on `state.mode === "linear"`, and the SVG says
 `data-layout="linear"` so `standalone` writes the right sentence. Marks carry the same
 `{type, ids, calls, n}` as a ring's, so the tooltip did not change.
@@ -176,7 +176,7 @@ because the circle has a ceiling and the question "show me these forty clones" d
   12. The sample labels are at the **right**, past the axis's end, in a column measured
   from the widest label and never narrower than 60 px -- a label is never trimmed, so a long
   name costs axis width rather than legibility. The width is the box's, 800 to 1400 px, and
-  **a box narrower than 800 px scrolls the plot** (`.circos-plot` is `overflow-x: auto` and
+  **a box narrower than 800 px scrolls the plot** (`.genome-plot` is `overflow-x: auto` and
   the linear SVG opts out of `max-width: 100%`) rather than shrinking it. The tooltip is a
   sibling of the box, positioned in the page's (or the panel's) root, so the box scrolls
   without carrying it; `place` measures the pointer from the tip's own `offsetParent`. A hundred tracks is a tall SVG, which is the right answer.
@@ -184,7 +184,7 @@ because the circle has a ceiling and the question "show me these forty clones" d
   toggle mode, Show all / Hide all set the whole selection, and the Population and Treatment
   menus **set the selection to a subset** -- every sample matching both -- rather than
   layering over it, so what the menu shows is always what is drawn. The hidden set is what
-  is remembered (`circos.linear.hidden.<id>`), as the matrix remembers samples, so a sample
+  is remembered (`genome.linear.hidden.<id>`), as the matrix remembers samples, so a sample
   added later is drawn by default. The two menus themselves are not remembered.
 - **Spans are bars**, a thick horizontal line over the extent, at least 1.5 px, two pieces
   for one crossing the origin of a circular contig; points bucket by type and x at 1.5 px.
@@ -208,16 +208,16 @@ time point beside the label (it is in the shade and the label's `<title>`).
 
 ## Tests
 
-`./mutint test mutint_circos` from an assembled project. Before the plugin is in a
+`./mutint test mutint_genome` from an assembled project. Before the plugin is in a
 `.gitmodules`, run from mutint-core with a settings module that adds the app:
 
 ```bash
 cd mutint-core
-cat > /tmp/circos_settings.py <<'PY'
+cat > /tmp/genome_settings.py <<'PY'
 from config.settings_local import *  # noqa: F401,F403
-INSTALLED_APPS = INSTALLED_APPS + ["mutint_circos"]
+INSTALLED_APPS = INSTALLED_APPS + ["mutint_genome"]
 PY
-DJANGO_SETTINGS_MODULE=circos_settings PYTHONPATH=/tmp:../mutint-circos ./mutint test mutint_circos
+DJANGO_SETTINGS_MODULE=genome_settings PYTHONPATH=/tmp:../mutint-genome ./mutint test mutint_genome
 ```
 
 The fixture is a real breseq-folder import of four samples at two populations and two time

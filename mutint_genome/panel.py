@@ -5,9 +5,9 @@ every sample's mutations together, so which sample carries which is a payload it
 for. The page is where that is chosen.
 """
 
-from mutint_circos.payload import circos_payload
+from mutint_genome.payload import genome_payload
 
 
-def circos_panel_context(experiment, request):
-    return {"circos_panel": circos_payload(experiment, with_calls=False),
+def genome_panel_context(experiment, request):
+    return {"genome_panel": genome_payload(experiment, with_calls=False),
             "experiment_id": experiment.id}

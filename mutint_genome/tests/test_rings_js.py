@@ -1,4 +1,4 @@
-"""The geometry in `circos_plot.js`, run under node: ring order, the layout's angle budget,
+"""The geometry in `genome_plot.js`, run under node: ring order, the layout's angle budget,
 monotone positions and the arc flag. Skipped, saying why, where node is not installed."""
 
 import json
@@ -9,7 +9,7 @@ import unittest
 
 NODE = shutil.which("node")
 SCRIPT = os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))),
-                      "static", "mutint_circos", "circos_plot.js")
+                      "static", "mutint_genome", "genome_plot.js")
 SKIP_REASON = "node is not installed, so the plot's geometry cannot be run here"
 
 _PROGRAM = """
@@ -172,7 +172,7 @@ class GeometryTestCase(unittest.TestCase):
         self.assertAlmostEqual(inner - width, r_last, places=6)
 
     def test_the_circular_view_draws_the_first_time_points_and_counts_the_rest(self):
-        from mutint_circos.payload import MAX_RINGS
+        from mutint_genome.payload import MAX_RINGS
         out = run(self.job())
         self.assertEqual(MAX_RINGS, out["maxRings"], "the script and the page must state one cap")
         self.assertEqual([30, "0", "290", 5, 5], out["capped"])

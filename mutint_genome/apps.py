@@ -1,11 +1,11 @@
 from django.apps import AppConfig
 
 
-class CircosConfig(AppConfig):
-    """The Circos plugin: the reference genome drawn as a circle, with the mutations of the
-    samples a reader chooses marked around it.
+class GenomeConfig(AppConfig):
+    """The Genome plugin: the reference genome drawn as a circle or a line, with the
+    mutations of the samples a reader chooses marked on it.
 
-    A page in the experiment section (**Circos**, at `/circos/`), a panel of the same name on
+    A page in the experiment section (**Genome**, at `/genome/`), a panel of the same name on
     the experiment's Overview, and an About section. Nothing is stored: the page is handed
     every sample and every present call of the experiment as JSON, and decides in the
     browser which of them to draw and how: one sample on one ring, one population as one
@@ -19,7 +19,7 @@ class CircosConfig(AppConfig):
     only, which an MIT component cannot carry, so the drawing here is the plugin's own SVG.
     """
 
-    name = 'mutint_circos'
+    name = 'mutint_genome'
 
     def ready(self):
         from django.urls import include, re_path
@@ -27,17 +27,21 @@ class CircosConfig(AppConfig):
         from mutint_common.nav_registry import EXPERIMENT_SECTION, register_nav_item
         from mutint_common.panel_registry import register_overview_panel
         from mutint_common.plugin_registry import register_plugin_urlpatterns
-        from mutint_circos.panel import circos_panel_context
-        from mutint_circos.version import __version__
+        from mutint_genome.panel import genome_panel_context
+        from mutint_genome.version import __version__
+
+        from django.views.generic import RedirectView
 
         register_plugin_urlpatterns([
-            re_path(r'^circos/', include('mutint_circos.urls')),
+            re_path(r'^genome/', include('mutint_genome.urls')),
+            # The page was /circos/ until the plugin was renamed; old links land here.
+            re_path(r'^circos/$', RedirectView.as_view(pattern_name='genome', query_string=True)),
         ])
-        register_nav_item('Circos', url_name='circos', section=EXPERIMENT_SECTION)
+        register_nav_item('Genome', url_name='genome', section=EXPERIMENT_SECTION)
 
-        register_overview_panel(self, name='circos', title='Circos',
-                                template='circos/panel.html',
-                                context=circos_panel_context)
+        register_overview_panel(self, name='genome', title='Genome',
+                                template='genome/panel.html',
+                                context=genome_panel_context)
 
-        register_about_section(self, name='mutint-circos', version=__version__,
-                               template='about/sections/mutint_circos.html')
+        register_about_section(self, name='mutint-genome', version=__version__,
+                               template='about/sections/mutint_genome.html')
