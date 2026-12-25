@@ -1,6 +1,7 @@
 """One experiment imported as breseq folders, with every kind of mark the plot draws.
 
-A 20 kb contig of A's (so a 6 kb deletion fits), and samples named by their coordinate so
+A 20 kb contig of A's (so a 6 kb deletion fits) broken where a mutation would otherwise slide
+along them, since an indel in a repeat is stored at its rightmost position; and samples named by their coordinate so
 each lands at a population and a time point. `SAMPLES` is `{name: [mutation lines]}`, as the
 recurrent fixture spells them.
 """
@@ -17,7 +18,8 @@ from mutint_import.tests import breseq_fixture
 
 SEQ_ID = "test_ref"
 LENGTH = 20000
-SEQUENCE = "A" * LENGTH
+_BREAKS = (202, 500, 7000)   # after each deletion, and the first base the SUB replaces
+SEQUENCE = "".join("C" if position in _BREAKS else "A" for position in range(1, LENGTH + 1))
 
 HEADER = "#=GENOME_DIFF\t1.0\n#=REFSEQ\t%s\n" % SEQ_ID
 
