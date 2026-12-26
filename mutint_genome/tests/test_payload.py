@@ -2,6 +2,7 @@
 subtracted, and each mutation's extent and whether it draws as an arc."""
 
 from mutint_common.glyphs import GLYPHS
+from mutint_sample.tests.second_caller import SecondCallerMixin
 from mutint_sample.models import ReferenceSequences
 
 from mutint_genome import payload
@@ -100,3 +101,8 @@ class PayloadTestCase(fx.GenomeFixture):
         self.assertFalse(payload.is_span("DEL", 1, payload.ARC_THRESHOLD))
         self.assertTrue(payload.is_span("DEL", 1, payload.ARC_THRESHOLD + 1))
         self.assertFalse(payload.is_span("SNP", 1, payload.ARC_THRESHOLD + 1))
+
+
+class SecondCallerTestCase(SecondCallerMixin, fx.GenomeFixture):
+    def answers(self):
+        return payload.genome_payload(self.experiment)
