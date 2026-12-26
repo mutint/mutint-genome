@@ -22,8 +22,8 @@
     {% if authenticated %}{{ preferences|json_script:"genome-prefs" }}{% endif %}
 
     <p>The reference genome with the mutations of the chosen samples marked on it. Each mark
-        is coloured by its type; a deletion, amplification, inversion or conversion longer
-        than {{ arc_threshold_kb }} kb is drawn over its extent. Choose one sample for one
+        is coloured by its type; a deletion, amplification, inversion or conversion of
+        {{ arc_threshold }} or more is drawn over its extent. Choose one sample for one
         ring, a population for one ring per time point, innermost earliest and lightest, or
         any number of samples as stacked tracks, ordered by treatment, population and time
         point, latest on top, and shaded the same way. Each mutation on the outermost ring, or on a
@@ -144,7 +144,7 @@
             {% for key, color in legend %}
                 <span class="genome-legend-entry"><span class="genome-swatch" style="background: {{ color }}"></span> {{ key }}</span>
             {% endfor %}
-            <span class="genome-legend-entry text-muted">arc = DEL, AMP, INV or CON longer than {{ arc_threshold_kb }} kb</span>
+            <span class="genome-legend-entry text-muted">arc = mutation ≥ {{ arc_threshold }}</span>
         </div>
         <div class="genome-legend-row">
             {% for glyph, words in glyphs %}

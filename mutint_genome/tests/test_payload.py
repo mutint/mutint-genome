@@ -16,7 +16,7 @@ class PayloadTestCase(fx.GenomeFixture):
         self.assertTrue(data["has_reference"])
         self.assertEqual([{"id": fx.SEQ_ID, "length": fx.LENGTH, "circular": False}], data["contigs"])
         self.assertEqual(fx.LENGTH, data["total_length"])
-        self.assertEqual(payload.ARC_THRESHOLD, data["arc_threshold"])
+        self.assertEqual(500, data["arc_threshold"])
 
     def test_without_a_reference_there_is_nothing_to_draw(self):
         ReferenceSequences.objects.filter(experiment=self.experiment).delete()
@@ -98,9 +98,18 @@ class PayloadTestCase(fx.GenomeFixture):
         self.assertEqual(7, len(data["mutations"]))
 
     def test_is_span_draws_the_boundary_at_the_threshold(self):
-        self.assertFalse(payload.is_span("DEL", 1, payload.ARC_THRESHOLD))
-        self.assertTrue(payload.is_span("DEL", 1, payload.ARC_THRESHOLD + 1))
-        self.assertFalse(payload.is_span("SNP", 1, payload.ARC_THRESHOLD + 1))
+        self.assertFalse(payload.is_span("DEL", 1, 1499, 1500))
+        self.assertTrue(payload.is_span("DEL", 1, 1500, 1500))
+        self.assertFalse(payload.is_span("SNP", 1, 1501, 1500))
+
+    def test_the_threshold_follows_the_reference_in_steps_up_to_a_maximum(self):
+        for length, expected in ((0, 500), (48502, 500), (580076, 1000), (1000000, 2000),
+                                 (1125000, 2500), (4629812, 5000), (12000000, 5000)):
+            self.assertEqual(expected, payload.arc_threshold(length), length)
+
+    def test_the_threshold_reads_in_the_unit_that_suits_it(self):
+        self.assertEqual(["500 bp", "1 kb", "1.5 kb", "5 kb"],
+                         [payload.format_threshold(n) for n in (500, 1000, 1500, 5000)])
 
 
 class SecondCallerTestCase(SecondCallerMixin, fx.GenomeFixture):

@@ -15,7 +15,7 @@ from mutint_common.util import get_user_context
 from mutint_experiment import models
 from mutint_export.util import safe_filename
 from mutint_common.glyphs import GLYPHS
-from mutint_genome.payload import ARC_THRESHOLD, COLORS, MAX_RINGS, genome_payload
+from mutint_genome.payload import COLORS, MAX_RINGS, format_threshold, genome_payload
 
 logger = logging.getLogger(__name__)
 
@@ -48,7 +48,7 @@ def genome(request):
         "data": data,
         "legend": [(key, COLORS[key]) for key in COLORS],
         "glyphs": GLYPHS,
-        "arc_threshold_kb": ARC_THRESHOLD // 1000,
+        "arc_threshold": format_threshold(data["arc_threshold"]),
         # The circular view draws this many time points as rings and says what it left off;
         # the same number is MAX_RINGS in genome_plot.js, and the page states it.
         "max_rings": MAX_RINGS,

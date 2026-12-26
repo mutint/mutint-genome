@@ -32,7 +32,7 @@ class PageTestCase(fx.GenomeFixture):
         self.assertIn('data-export="svg"', html)
         self.assertIn('data-export="png"', html)
         self.assertNotIn("view filter", html)
-        self.assertIn("longer than 5 kb", html)
+        self.assertIn("arc = mutation ≥ 500 bp", html)
 
     def test_the_payload_and_the_picker_list_the_samples(self):
         html = self.get().content.decode()

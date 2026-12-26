@@ -12,7 +12,7 @@ JSON payload.
 **The design is borrowed and the code is not.** It follows
 [genome_visualisation](https://github.com/PadmanabhanKann/genome_visualisation), six scripts
 that turn a breseq `.gd` into NG-Circos tracks: one ring, Okabe-Ito colour per type, DEL/AMP/
-INV longer than 5 kb as arcs, a tooltip naming gene and product. The obvious plugin vendored
+INV of 5 kb or more on a bacterial genome as arcs, a tooltip naming gene and product. The obvious plugin vendored
 NG-Circos, and that was looked at and declined: UC Irvine licenses it for **non-commercial
 use only**, which an MIT component cannot redistribute, and the upstream's own change to it
 is a 38-line tooltip patch. What the upstream contributes is the *design*, so the plugin draws
@@ -43,8 +43,11 @@ sentence under the plot, and that sentence was asked off the page.
 
 **A mutation's extent** is `end_position` where the annotator filled it, else `start +
 feature_length − 1` for the four span types, else the start. `span` is true for DEL, AMP,
-INV or CON longer than `ARC_THRESHOLD` (5 kb): at the scale of a bacterial genome a kilobase
-is well under a pixel of arc, and the upstream drew the same boundary.
+INV or CON of at least `arc_threshold(total_length)`: 0.2% of the reference, rounded to the
+nearest 500 bp and kept between 500 bp and 5 kb. A fraction, because what makes an arc worth
+drawing is its share of the plot, and a fixed 5 kb is a tenth of a phage. The length is every
+contig's together rather than the longest one's, since that sets the plot's scale and a draft
+assembly has no main contig. The maximum is what any reference of about 2.4 Mb or more gets.
 
 **The Overview panel sends no calls** (`with_calls=False`): it draws every sample's
 mutations together, so which sample carries which is a payload it has no use for, and the

@@ -20,8 +20,10 @@ its type:
 | CON | brown |
 | INT | grey |
 
-A deletion, amplification, inversion or conversion longer than 5 kb is drawn as a thick arc
-over its extent rather than as a dash. On the outermost ring every mutation also wears a
+A deletion, amplification, inversion or conversion long enough to see at the scale
+of the genome is drawn as a thick arc over its extent rather than as a dash. The limit is 0.2%
+of the reference's length, rounded to the nearest 500 bp, at least 500 bp and at most 5 kb;
+the legend states it. On the outermost ring every mutation also wears a
 symbol for its kind -- the same shapes the Recurrent page draws: a circle for a synonymous
 base substitution, a square for a nonsynonymous one, a tombstone for nonsense, a diamond for
 intergenic, triangles for small indels, a bowtie for a mobile element, trapezoids for large

@@ -6,7 +6,7 @@
  * each holding the mutations of a set of samples. A **point** mutation -- a base
  * substitution, a small indel, a mobile element at its insertion point -- is a short dash
  * across its ring, coloured by type; a **span** -- a deletion, amplification, inversion or
- * conversion longer than `data.arc_threshold` -- is a thick arc along it. Two points of one
+ * conversion of `data.arc_threshold` or more -- is a thick arc along it. Two points of one
  * type under the same pixel become one mark that knows how many it stands for.
  *
  * On the outermost ring every mark wears its **glyph** -- the shape mutint-core's sprite gives

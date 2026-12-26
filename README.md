@@ -7,7 +7,7 @@ circle, with the mutations of the samples you choose marked around it.
 end around a ring, with coordinate ticks outside it. Each mutation is a dash at its position,
 coloured by type the way the LTEE figure colours them (base substitutions black, deletions
 red, insertions green, mobile elements blue, inversions orange); a deletion, amplification,
-inversion or conversion longer than 5 kb is drawn as a thick arc over its extent. On the
+inversion or conversion of at least 0.2% of the reference (rounded to 500 bp, at most 5 kb) is drawn as a thick arc over its extent. On the
 outermost ring every mutation wears a symbol for its kind, the same twelve shapes
 mutint-recurrent draws. Hover a mark for what it is, where, which samples carry it and at
 what frequency.

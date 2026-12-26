@@ -19,10 +19,13 @@ from mutint_sample.models import Mutation, ReferenceSequences
 from mutint_sample.mutation_matrix import sample_page_url
 from mutint_sample.util import calls_for_samples, get_ordered_sample_dict
 
-#: A deletion, amplification, inversion or conversion longer than this is drawn over its
-#: extent rather than as a point: at the scale of a bacterial genome a kilobase is well under
-#: a pixel of arc, and the upstream design drew the same boundary.
-ARC_THRESHOLD = 5000
+#: A deletion, amplification, inversion or conversion at least `arc_threshold` long is drawn
+#: over its extent rather than as a point. The limit is this fraction of the reference, so that
+#: an arc is long enough to see on a genome of any size, rounded to the nearest ARC_STEP and
+#: kept between one step and ARC_MAX. A reference of about 2.4 Mb or more gets ARC_MAX.
+ARC_FRACTION = 0.002
+ARC_STEP = 500
+ARC_MAX = 5000
 
 #: How many time points the circular view draws as rings before leaving later ones off,
 #: counted and said under the plot. Must equal MAX_RINGS in genome_plot.js, which draws them.
@@ -64,8 +67,20 @@ def reference_contigs(experiment_id):
     return contigs, True
 
 
-def is_span(mutation_type, start, end):
-    return mutation_type in SPAN_TYPES and (end - start + 1) > ARC_THRESHOLD
+def arc_threshold(total_length):
+    """The shortest mutation drawn as an arc, in bp, on a reference of this total length:
+    every contig together, which is what the plot's scale is set by."""
+    steps = int(total_length * ARC_FRACTION / ARC_STEP + 0.5)
+    return min(max(steps, 1) * ARC_STEP, ARC_MAX)
+
+
+def format_threshold(threshold):
+    """`5 kb`, `1.5 kb`, `500 bp`."""
+    return "%d bp" % threshold if threshold < 1000 else "%g kb" % (threshold / 1000)
+
+
+def is_span(mutation_type, start, end, threshold):
+    return mutation_type in SPAN_TYPES and (end - start + 1) >= threshold
 
 
 def _end_of(mutation_type, start, end_position, feature_length):
@@ -126,7 +141,7 @@ def _sub_size_changes(sub_ids):
             for pk, data in rows}
 
 
-def mutation_entries(mutation_ids):
+def mutation_entries(mutation_ids, threshold):
     rows = list(Mutation.objects.filter(id__in=list(mutation_ids))
                 .order_by("seq_id", "start_position", "id")
                 .values_list("id", "mutation_type", "seq_id", "start_position", "end_position",
@@ -146,7 +161,7 @@ def mutation_entries(mutation_ids):
             "start": start,
             "end": end,
             "length": end - start + 1,
-            "span": is_span(mutation_type, start, end),
+            "span": is_span(mutation_type, start, end, threshold),
             "gene": gene or "",
             "product": product or "",
             "change": change or "",
@@ -163,10 +178,12 @@ def genome_payload(experiment, *, with_calls=True):
     every sample's, which is what the Overview panel draws.
     """
     contigs, has_reference = reference_contigs(experiment.id)
+    total_length = sum(contig["length"] for contig in contigs)
+    threshold = arc_threshold(total_length)
     sample_dict = get_ordered_sample_dict(experiment.id)
     samples = sample_entries(sample_dict, experiment)
     calls = present_calls(sample_dict, experiment.id) if sample_dict else []
-    mutations = mutation_entries({mutation_id for _, mutation_id, _ in calls})
+    mutations = mutation_entries({mutation_id for _, mutation_id, _ in calls}, threshold)
     populations = []
     for entry in samples:
         if entry["population"] not in populations:
@@ -175,8 +192,8 @@ def genome_payload(experiment, *, with_calls=True):
     return {
         "has_reference": has_reference,
         "contigs": contigs,
-        "total_length": sum(contig["length"] for contig in contigs),
-        "arc_threshold": ARC_THRESHOLD,
+        "total_length": total_length,
+        "arc_threshold": threshold,
         "colors": dict(COLORS),
         "glyphs": [[name, words] for name, words in GLYPHS],
         "samples": samples,
