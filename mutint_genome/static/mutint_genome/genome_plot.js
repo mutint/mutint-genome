@@ -70,6 +70,7 @@
     var TRACK_MIN = 12, TRACK_MAX = 28;  // a track's height
     var GROUP_GAP = 10;         // between populations, under their heading
     var GROUP_HEADING = 14;     // the heading's own line
+    var TRACK_CLEAR = 5;        // between the band, or a heading, and the glyphs under it
     var LABEL_GAP = 8;          // between the axis's end and a track's label
     var LABEL_MIN = 60;         // the sample-label column, at the right, is never narrower
     var LABEL_TIER = 14;        // one row of contig names; a name that does not fit goes up one
@@ -544,8 +545,22 @@
         return c.x0 + (pos - 1) * lay.k;
     }
 
+    /* How a track's marks sit about its centre line: a dash's length, a span's stroke, an
+       outer track's glyph size, how far up a glyph of `size` is centred, and `overhang`, how
+       far an outer track's glyphs reach above the track's own height. */
+    function trackMarks(trackHeight) {
+        var dash = Math.min(DASH_MAX, Math.max(4, trackHeight - DASH_GAP));
+        var stroke = Math.min(SPAN_MAX, Math.max(SPAN_MIN, trackHeight - 4));
+        var glyph = Math.min(GLYPH, trackHeight - 2);
+        // One lift for every glyph, a dash's or a span's, so the symbols on a track line up.
+        function lift(size) { return Math.max(dash, stroke) / 2 + 1 + size / 2; }
+        return { dash: dash, stroke: stroke, glyph: glyph, lift: lift,
+                 overhang: Math.max(0, lift(glyph) + glyph / 2 - trackHeight / 2) };
+    }
+
     /* The vertical arithmetic: the band under LINEAR_TOP, then the tracks, a heading and a
-       gap before each group after the first. `trackY(i)` is the centre line of track i.
+       gap before each group. The first track under the band or a heading starts lower by its
+       glyphs' overhang and TRACK_CLEAR, or its glyphs would be drawn over it. `trackY(i)` is the centre line of track i.
        Groups are headed only when some group holds more than one track: thirty clones from
        thirty populations are thirty labels already, and a heading over each would say every
        name twice and double the height. The label column is at the right, as wide as the
@@ -561,10 +576,11 @@
         var trackHeight = TRACK_MAX;
         if (n > 24) { trackHeight = Math.max(TRACK_MIN, Math.round(TRACK_MAX - (n - 24) / 3)); }
         var headed = groups > 1 && groups < n;
-        var ys = [], y = top, lastGroup = null;
+        var room = trackMarks(trackHeight).overhang + TRACK_CLEAR;
+        var ys = [], y = headed ? top : top + room, lastGroup = null;
         trackList.forEach(function (track) {
             if (headed && track.group !== lastGroup) {
-                y += GROUP_GAP + GROUP_HEADING;
+                y += GROUP_GAP + GROUP_HEADING + room;
                 lastGroup = track.group;
             }
             ys.push(y + trackHeight / 2);
@@ -572,7 +588,7 @@
         });
         return {
             width: width, left: left, right: right, labelX: right + LABEL_GAP, top: top,
-            trackHeight: trackHeight, headed: headed,
+            trackHeight: trackHeight, headed: headed, room: room,
             height: y + LINEAR_BOTTOM,
             trackY: function (i) { return ys[i]; }
         };
@@ -838,11 +854,10 @@
        whichever marks `glyphed` says against `outerIds`. */
     function drawTrack(svg, data, track, i, lay, g, index, options) {
         var y = g.trackY(i);
-        var d = Math.min(DASH_MAX, Math.max(4, g.trackHeight - DASH_GAP));
-        var stroke = Math.min(SPAN_MAX, Math.max(SPAN_MIN, g.trackHeight - 4));
-        var size = options.outerIds === null ? Math.min(GLYPH, g.trackHeight - 2) : Math.max(GLYPH_MIN, Math.min(GLYPH, g.trackHeight - 3));
-        // One lift for every glyph, a dash's or a span's, so the symbols on a track line up.
-        var lift = Math.max(d, stroke) / 2 + 1 + size / 2;
+        var sizes = trackMarks(g.trackHeight);
+        var d = sizes.dash, stroke = sizes.stroke;
+        var size = options.outerIds === null ? sizes.glyph : Math.max(GLYPH_MIN, Math.min(GLYPH, g.trackHeight - 3));
+        var lift = sizes.lift(size);
         var group = el("g", { "class": "genome-ring genome-track", "data-track": i });
         lay.contigs.forEach(function (c) {
             group.appendChild(el("line", { x1: fmt(c.x0), y1: fmt(y), x2: fmt(c.x1), y2: fmt(y),
@@ -899,7 +914,7 @@
             if (track.group === lastGroup) { return; }
             lastGroup = track.group;
             var words = (track.treatment ? track.treatment + " · " : "") + track.population;
-            headings.appendChild(el("text", { x: fmt(g.left), y: fmt(g.trackY(i) - g.trackHeight / 2 - 4), "font-size": FONT,
+            headings.appendChild(el("text", { x: fmt(g.left), y: fmt(g.trackY(i) - g.trackHeight / 2 - g.room), "font-size": FONT,
                                                "font-weight": "bold", fill: "#222" }, words));
         });
         svg.appendChild(headings);
@@ -1062,7 +1077,7 @@
                 ringGrey: ringGrey, ringRadius: ringRadius, dashLength: dashLength, spanStroke: spanStroke,
                 carriedIds: carriedIds, glyphed: glyphed, glyphTransform: glyphTransform,
                 naturalKey: naturalKey, tracks: tracks, outerIdsByGroup: outerIdsByGroup,
-                linearLayout: linearLayout, xOf: xOf, contigLabels: contigLabels, linearGeometry: linearGeometry, ringLabels: ringLabels,
+                linearLayout: linearLayout, xOf: xOf, contigLabels: contigLabels, linearGeometry: linearGeometry, trackMarks: trackMarks, ringLabels: ringLabels,
                 linearWidth: linearWidth, linearMarksFor: linearMarksFor,
                 draw: draw, standalone: standalone, download: download,
                 UNTIMED: UNTIMED, MAX_RINGS: MAX_RINGS };

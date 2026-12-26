@@ -59,6 +59,11 @@ process.stdin.on("end", () => {
     out.tiers = names.tiers;
     const singletons = api.linearGeometry(1000, Object.assign(Array.from({length: 5}, (_, i) => ({group: "g" + i})), {groups: 5}), 80);
     out.singletons = singletons.headed;
+    // Between the glyphs of the first track and the band above, at full and at floor height.
+    out.clearance = [singletons, tall].map(g => {
+        const m = api.trackMarks(g.trackHeight);
+        return g.trackY(0) - m.lift(m.glyph) - m.glyph / 2 - g.top;
+    });
     out.natural = [api.naturalKey("2 mM") < api.naturalKey("10 mM"), api.naturalKey("b") > api.naturalKey("a10")];
     const crowded = [{id: "chromosome", length: 4000000}].concat(Array.from({length: 4}, (_, i) => ({id: "plasmid_" + (i + 1), length: 20000})));
     const ringLay = api.layout(crowded, {rings: 1});
@@ -244,6 +249,10 @@ class GeometryTestCase(unittest.TestCase):
         self.assertFalse(tall_headed, "one group has no heading")
         self.assertFalse(out["singletons"], "a heading per one-track group would name every sample twice")
         self.assertEqual(48 + 2 * 14, out["tieredTop"], "each extra tier of contig names pushes the axis down one row")
+
+    def test_the_first_tracks_glyphs_clear_the_band(self):
+        """A glyph reaches above its own track, further the shorter the track is."""
+        self.assertEqual([5, 5], run(self.job())["clearance"])
 
     def test_small_contigs_keep_their_names_on_higher_tiers(self):
         out = run(self.job())
