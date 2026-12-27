@@ -92,11 +92,6 @@ class PayloadTestCase(fx.GenomeFixture):
         self.assertNotIn(100, [m["start"] for m in data["mutations"]])
         self.assertTrue(all(c[1] in {m["id"] for m in data["mutations"]} for c in data["calls"]))
 
-    def test_the_panel_payload_has_the_mutations_and_no_calls(self):
-        data = payload.genome_payload(self.experiment, with_calls=False)
-        self.assertEqual([], data["calls"])
-        self.assertEqual(7, len(data["mutations"]))
-
     def test_is_span_draws_the_boundary_at_the_threshold(self):
         self.assertFalse(payload.is_span("DEL", 1, 1499, 1500))
         self.assertTrue(payload.is_span("DEL", 1, 1500, 1500))

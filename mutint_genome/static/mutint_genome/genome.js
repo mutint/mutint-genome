@@ -1,4 +1,4 @@
-/* The Genome page's controls, and the panel's one ring.
+/* The Genome page's controls.
  *
  * The payload arrives whole as JSON (`#genome-data`); this script reads the controls into a
  * state, hands it to genome_plot.js, and redraws on every change -- no request is made after
@@ -93,7 +93,7 @@
         data.samples.forEach(function (s) { index.samples[String(s.id)] = s; });
         var current = null;
         function place(event) {
-            // The tip is absolutely positioned in its parent (the page's or the panel's root,
+            // The tip is absolutely positioned in its parent (the page's root,
             // which the stylesheet positions), beside the box rather than inside it, so a
             // linear plot's box can scroll without carrying the tip. Measured from that
             // parent, and kept within the box's visible width.
@@ -377,19 +377,8 @@
         redraw();
     }
 
-    function initPanel(root) {
-        var data = window.mutintPreferences.embedded("genome-panel-data");
-        if (!data.has_reference) { return; }
-        var box = root.querySelector("[data-role='plot']");
-        var tip = root.querySelector("[data-role='tip']");
-        var width = plot.plotWidth(Math.min(box.clientWidth || 480, 520), 1);
-        box.appendChild(plot.draw(data, { mode: "all", labels: true }, width));
-        wireTooltip(box, tip, data);
-    }
-
     function init() {
         Array.prototype.forEach.call(document.querySelectorAll("[data-genome]"), initPage);
-        Array.prototype.forEach.call(document.querySelectorAll("[data-genome-panel]"), initPanel);
     }
 
     if (document.readyState === "loading") {

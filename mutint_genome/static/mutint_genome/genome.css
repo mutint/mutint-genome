@@ -37,7 +37,7 @@
 .genome-tip-head { font-weight: bold; }
 .genome-tip-mutation + .genome-tip-mutation { margin-top: 6px; border-top: 1px solid #eee; padding-top: 4px; }
 .genome-note:empty { display: none; }
-/* The tooltip is positioned in the page's or the panel's root, beside the plot box rather
+/* The tooltip is positioned in the page's root, beside the plot box rather
    than inside it, so a scrolling linear box does not carry it or grow a scrollbar for it. */
-.mutint-genome, .genome-panel { position: relative; }
+.mutint-genome { position: relative; }
 .genome-filter-summary { margin-top: 10px; }

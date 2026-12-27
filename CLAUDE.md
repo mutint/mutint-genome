@@ -4,10 +4,9 @@ The **Genome** page, at `/genome/` in the sidebar's experiment section: the refe
 drawn as a circle, with the mutations of one sample -- or of one population, as one ring per
 time point -- marked around it, or drawn as a line with any number of samples stacked under
 it as tracks -- each mutation a mark coloured by its type, a long deletion, amplification,
-inversion or conversion an arc (or a bar) over its extent. One page, an Overview panel, an
-About section, no models, no migrations, nothing stored. `apps.py` registers all four from
-one `ready()`; `payload.py` is the derivation; the page's two scripts draw the plot from one
-JSON payload.
+inversion or conversion an arc (or a bar) over its extent. One page, an About section,
+no models, no migrations, nothing stored. `apps.py` registers both from one `ready()`;
+`payload.py` is the derivation; the page's two scripts draw the plot from one JSON payload.
 
 **The design is borrowed and the code is not.** It follows
 [genome_visualisation](https://github.com/PadmanabhanKann/genome_visualisation), six scripts
@@ -49,10 +48,6 @@ drawing is its share of the plot, and a fixed 5 kb is a tenth of a phage. The le
 contig's together rather than the longest one's, since that sets the plot's scale and a draft
 assembly has no main contig. The maximum is what any reference of about 2.4 Mb or more gets.
 
-**The Overview panel sends no calls** (`with_calls=False`): it draws every sample's
-mutations together, so which sample carries which is a payload it has no use for, and the
-Overview is a page that draws several components' panels.
-
 ## The drawing
 
 `genome_plot.js` is in two halves. The geometry -- `layout`, `angle`, `geometry`, `arcPath`,
@@ -85,7 +80,7 @@ runs under node (skipped, saying why, where node is not installed). `draw`, `sta
   `glyphed(mark, outerIds)` says no mutation in it is carried by any sample on the
   outermost ring (`carriedIds`) -- the figure's "off the line of descent" pin, with the
   symbol for its head. A bucket with one survivor reads as surviving. The sprite is
-  `{% include "glyphs/sprite.html" %}` on the page and the panel, and `standalone` copies its
+  `{% include "glyphs/sprite.html" %}` on the page, and `standalone` copies its
   symbols into the file.
 - **Opacity** is the highest frequency among the ring's calls for that mark, floored at 0.25,
   and only on a ring holding a mixed sample; a clonal ring is opaque whatever the stored
@@ -181,7 +176,7 @@ because the circle has a ceiling and the question "show me these forty clones" d
   name costs axis width rather than legibility. The width is the box's, 800 to 1400 px, and
   **a box narrower than 800 px scrolls the plot** (`.genome-plot` is `overflow-x: auto` and
   the linear SVG opts out of `max-width: 100%`) rather than shrinking it. The tooltip is a
-  sibling of the box, positioned in the page's (or the panel's) root, so the box scrolls
+  sibling of the box, positioned in the page's root, so the box scrolls
   without carrying it; `place` measures the pointer from the tip's own `offsetParent`. A hundred tracks is a tall SVG, which is the right answer.
 - **The picker is Compare's Samples menu**: `li.active` is drawn, `mutintSelectList` in
   toggle mode, Show all / Hide all set the whole selection, and the Population and Treatment

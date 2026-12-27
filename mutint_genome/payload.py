@@ -1,4 +1,4 @@
-"""What the page and the panel are handed: the reference's contigs, the experiment's samples,
+"""What the page is handed: the reference's contigs, the experiment's samples,
 every present call of theirs with the designated ancestor subtracted, and the mutations those
 calls name. The browser decides the rest -- which samples, how many rings -- so the server
 builds one payload per experiment and never one per choice.
@@ -171,12 +171,8 @@ def mutation_entries(mutation_ids, threshold):
     return entries
 
 
-def genome_payload(experiment, *, with_calls=True):
-    """Everything the browser needs to draw any choice of this experiment's samples.
-
-    `with_calls=False` leaves the calls out and sends the mutations alone -- the union of
-    every sample's, which is what the Overview panel draws.
-    """
+def genome_payload(experiment):
+    """Everything the browser needs to draw any choice of this experiment's samples."""
     contigs, has_reference = reference_contigs(experiment.id)
     total_length = sum(contig["length"] for contig in contigs)
     threshold = arc_threshold(total_length)
@@ -200,5 +196,5 @@ def genome_payload(experiment, *, with_calls=True):
         "populations": populations,
         "treatments": treatments,
         "mutations": mutations,
-        "calls": [[s, m, f] for s, m, f in calls] if with_calls else [],
+        "calls": [[s, m, f] for s, m, f in calls],
     }

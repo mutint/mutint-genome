@@ -27,9 +27,8 @@ Three tabs choose what is drawn:
   latest time point plays the outermost ring's part for the symbols. Samples are picked
   from a menu with Show all / Hide all, and a population or treatment menu selects a subset.
 
-The designated ancestor's mutations are subtracted before anything is drawn. The same plot,
-of every sample at once, is a panel on the experiment's Overview, and the page downloads the
-SVG with its legend drawn in.
+The designated ancestor's mutations are subtracted before anything is drawn. The page
+downloads the SVG with its legend drawn in.
 
 Nothing is stored and nothing is computed on the server beyond one payload per experiment;
 the browser decides which samples go on which ring.

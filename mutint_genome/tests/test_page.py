@@ -101,15 +101,6 @@ class PageTestCase(fx.GenomeFixture):
         self.assertIn("mutint-genome", html)
         self.assertIn("genome_visualisation", html)
 
-    def test_the_overview_carries_the_panel(self):
-        html = self.client.get("/stats", {"experiment_id": self.experiment.id}, follow=True).content.decode()
-        data = payload(html, "genome-panel-data")
-        self.assertIsNotNone(data)
-        self.assertEqual([], data["calls"])
-        self.assertEqual(7, len(data["mutations"]))
-        self.assertIn('href="/genome/?experiment_id=%d">Genome page</a>' % self.experiment.id, html)
-        self.assertIn('<symbol id="glyph-tombstone"', html)
-
 
 class PreferencesTestCase(fx.GenomeFixture):
 

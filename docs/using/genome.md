@@ -72,8 +72,3 @@ filter is not applied: every stored mutation of the chosen sample is on the plot
 **Download SVG** saves the plot as drawn, with a legend of the types present and a line
 saying what was chosen, ready for Illustrator (an XML declaration naming UTF-8, Arial first).
 **Download PNG** saves that same picture as an image.
-
-## On the Overview
-
-The same plot, with every sample's mutations on one ring, is a panel on the experiment's
-Overview. Choosing samples, and rings by time, is the page's.

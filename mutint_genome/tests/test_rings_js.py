@@ -33,7 +33,6 @@ process.stdin.on("end", () => {
     out.glyphed = [api.glyphed({ids: [1]}, outer), api.glyphed({ids: [2]}, outer), api.glyphed({ids: [1, 2]}, outer), api.glyphed({ids: [2]}, null)];
     const index = api.indexCalls({calls: [[1, 10, 1], [2, 11, 1], [2, 12, 0.5]], mutations: [{id: 10, glyph: "circle"}, {id: 11, glyph: "square"}, {id: 12, glyph: "bowtie"}]});
     out.carried = Object.keys(api.carriedIds({mutations: []}, {sampleIds: [2]}, index)).sort();
-    out.carriedAll = Object.keys(api.carriedIds({mutations: [{id: 10}, {id: 11}, {id: 12}]}, {sampleIds: null}, index)).sort();
     out.glyphById = index.glyphById;
     out.maxRings = api.MAX_RINGS;
     const capped = api.rings(job.data, {mode: "population", population: "many"});
@@ -166,7 +165,6 @@ class GeometryTestCase(unittest.TestCase):
         out = run(self.job())
         self.assertEqual([False, True, False, True], out["glyphed"])
         self.assertEqual(["11", "12"], out["carried"])
-        self.assertEqual(["10", "11", "12"], out["carriedAll"])
         self.assertEqual({"10": "circle", "11": "square", "12": "bowtie"}, out["glyphById"])
 
     def test_ticks_and_ring_radii(self):

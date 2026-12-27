@@ -178,13 +178,9 @@
     function dashLength(g) { return Math.min(DASH_MAX, Math.max(4, g.ringWidth - DASH_GAP)); }
     function spanStroke(g) { return Math.min(SPAN_MAX, Math.max(SPAN_MIN, g.ringWidth - 4)); }
 
-    /* The mutation ids the ring's samples carry; every mutation when the ring is all of them. */
+    /* The mutation ids the ring's samples carry. */
     function carriedIds(data, ring, index) {
         var ids = {};
-        if (ring.sampleIds === null) {
-            data.mutations.forEach(function (m) { ids[m.id] = true; });
-            return ids;
-        }
         ring.sampleIds.forEach(function (id) {
             (index.callsBySample[String(id)] || []).forEach(function (call) { ids[call[1]] = true; });
         });
@@ -240,9 +236,8 @@
        ring), "samples" (`state.sampleIds`, every chosen sample on one ring, or one ring each
        with `state.stack`), "population" (`state.population`,
        narrowed by `state.treatment`, one ring per time point ascending, the untimed last),
-       "linear" (`tracks`, one per sample), or "all" (one ring of every sample, the panel's).
-       Each ring is {key, label, sampleIds, mixed}; `sampleIds` null means every mutation in
-       the data. In population mode only the first MAX_RINGS time points are rings; the list
+       or "linear" (`tracks`, one per sample).
+       Each ring is {key, label, sampleIds, mixed}. In population mode only the first MAX_RINGS time points are rings; the list
        carries `dropped` (time points left off) and `droppedSamples` (their samples). */
     function rings(data, state) {
         var byId = {};
@@ -252,9 +247,6 @@
         }
         if (state.mode === "linear") {
             return tracks(data, state);
-        }
-        if (state.mode === "all") {
-            return [{ key: "all", label: null, sampleIds: null, mixed: false }];
         }
         if (state.mode === "sample") {
             var one = byId[String(state.sampleId)];
@@ -301,20 +293,15 @@
        and the contigs the reference lacks counted in `skipped`. */
     function marksFor(data, ring, lay, r, index) {
         var calls = {};
-        var wanted = null;
-        if (ring.sampleIds !== null) {
-            wanted = {};
-            ring.sampleIds.forEach(function (id) { wanted[String(id)] = true; });
-            ring.sampleIds.forEach(function (id) {
-                (index.callsBySample[String(id)] || []).forEach(function (call) {
-                    (calls[call[1]] = calls[call[1]] || []).push({ sample: call[0], frequency: call[2] });
-                });
+        ring.sampleIds.forEach(function (id) {
+            (index.callsBySample[String(id)] || []).forEach(function (call) {
+                (calls[call[1]] = calls[call[1]] || []).push({ sample: call[0], frequency: call[2] });
             });
-        }
+        });
         var points = {}, pointOrder = [], spans = [], skipped = 0;
         data.mutations.forEach(function (m) {
-            var carried = wanted === null ? [] : calls[m.id];
-            if (wanted !== null && !carried) { return; }
+            var carried = calls[m.id];
+            if (!carried) { return; }
             var t1 = angle(lay, m.seq_id, m.start);
             if (t1 === null) { skipped += 1; return; }
             if (m.span) {
